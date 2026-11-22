@@ -34,15 +34,18 @@
 
 def Xform "World"
 {
-    def Xform "Tank"
+        def Xform "Tank"
     {
-        def Cylinder "Shell"
+        def Cylinder "Shell" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
         {
             uniform token axis = "Z"
             double height = 1.2
             color3f[] primvars:displayColor = [(0.75, 0.78, 0.8)]
             float[] primvars:displayOpacity = [0.25]
             double radius = 0.5
+            rel material:binding = </World/Tank/ShellGlass>
             double3 xformOp:translate = (0, 0, 0.6)
             uniform token[] xformOpOrder = ["xformOp:translate"]
         }
@@ -55,6 +58,20 @@ def Xform "World"
             double radius = 0.48
             double3 xformOp:translate = (0, 0, 0.3)
             uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+
+        def Material "ShellGlass"
+        {
+            token outputs:surface.connect = </World/Tank/ShellGlass/Surf.outputs:surface>
+
+            def Shader "Surf"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.75, 0.78, 0.8)
+                float inputs:opacity = 0.2
+                float inputs:roughness = 0.1
+                token outputs:surface
+            }
         }
     }
 
