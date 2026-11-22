@@ -59,7 +59,7 @@ class FakeSource(_BaseSource):
 
     @staticmethod
     def _level(t):
-        return 50.0 + 45.0 * math.sin(2 * math.pi * t / 120.0)
+        return 50.0 + 45.0 * math.sin(2 * math.pi * t / 300.0)
 
     def _run(self):
         t0 = time.monotonic()
@@ -67,7 +67,7 @@ class FakeSource(_BaseSource):
             if not self.paused:
                 t = time.monotonic() - t0
                 level = self._level(t)
-                inflow = max(0.0, min(20.0, 8.0 + 6.0 * math.cos(2 * math.pi * t / 120.0)))
+                inflow = max(0.0, min(20.0, 8.0 + 6.0 * math.cos(2 * math.pi * t / 300.0)))
                 predicted = self._level(t + 60.0)
                 if predicted >= 90.0:
                     warning = "overflow_risk"
