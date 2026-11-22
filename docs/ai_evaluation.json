@@ -1,0 +1,98 @@
+{
+  "settings": {
+    "horizon_s": 60,
+    "window": 30,
+    "features": [
+      "level_now",
+      "level_change_10s",
+      "level_change_30s",
+      "inflow_mean_30s",
+      "outflow_mean_30s",
+      "pump_now",
+      "pump_fraction_30s"
+    ],
+    "held_out_scenario": "ramp_abnormal"
+  },
+  "test_runs": {
+    "runs": 10,
+    "rows": 17110,
+    "persistence": {
+      "mae": 3.172,
+      "rmse": 3.669
+    },
+    "linear_regression": {
+      "mae": 0.795,
+      "rmse": 1.371
+    },
+    "random_forest": {
+      "mae": 0.743,
+      "rmse": 1.515
+    }
+  },
+  "held_out_scenario": {
+    "runs": 10,
+    "rows": 17110,
+    "persistence": {
+      "mae": 3.375,
+      "rmse": 3.806
+    },
+    "linear_regression": {
+      "mae": 0.989,
+      "rmse": 1.62
+    },
+    "random_forest": {
+      "mae": 0.882,
+      "rmse": 1.549
+    }
+  },
+  "test_by_scenario": {
+    "drought": {
+      "runs": 4,
+      "rows": 6844,
+      "persistence": {
+        "mae": 2.073,
+        "rmse": 2.692
+      },
+      "linear_regression": {
+        "mae": 0.681,
+        "rmse": 0.995
+      },
+      "random_forest": {
+        "mae": 0.889,
+        "rmse": 1.683
+      }
+    },
+    "normal": {
+      "runs": 5,
+      "rows": 8555,
+      "persistence": {
+        "mae": 3.618,
+        "rmse": 3.812
+      },
+      "linear_regression": {
+        "mae": 0.781,
+        "rmse": 1.32
+      },
+      "random_forest": {
+        "mae": 0.434,
+        "rmse": 0.591
+      }
+    },
+    "step_abnormal": {
+      "runs": 1,
+      "rows": 1711,
+      "persistence": {
+        "mae": 5.337,
+        "rmse": 5.743
+      },
+      "linear_regression": {
+        "mae": 1.321,
+        "rmse": 2.476
+      },
+      "random_forest": {
+        "mae": 1.703,
+        "rmse": 3.141
+      }
+    }
+  }
+}
