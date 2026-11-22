@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: Copyright (c) 2024 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
+
+[package]
+title = "Tank Twin"
+version = "0.1.0"
+description = "Digital twin extension for the water tank and pump."
+category = "Example"
+changelog = "docs/CHANGELOG.md"
+icon = "data/icon.png"
+keywords = ["kit", "digital twin", "mqtt"]
+preview_image = "data/preview.png"
+readme  = "docs/README.md"
+repository = "https://github.com/NVIDIA-Omniverse/kit-app-template"
+
+
+[dependencies]
+"omni.kit.uiapp" = {}
+"omni.kit.pipapi" = {}
+"omni.usd" = {}
+"omni.ui" = {}
+
+
+[settings]
+
+
+[[python.module]]
+name = "my_company.tank_twin"
+
+
+[python.pipapi]
+requirements = ["paho-mqtt"]
+use_online_index = true
+
+
+[documentation]
+pages = [
+    "docs/Overview.md",
+    "docs/CHANGELOG.md",
+]
+
+
+[[test]]
+dependencies = [
+    "omni.kit.test",
+    "omni.kit.ui_test"
+]
+
+args = [
+]
