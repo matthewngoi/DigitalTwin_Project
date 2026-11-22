@@ -1,61 +1,140 @@
-# SPDX-FileCopyrightText: Copyright (c) 2024 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: LicenseRef-NvidiaProprietary
-#
-# NVIDIA CORPORATION, its affiliates and licensors retain all intellectual
-# property and proprietary rights in and to this material, related
-# documentation and any modifications thereto. Any use, reproduction,
-# disclosure or distribution of this material and related documentation
-# without an express license agreement from NVIDIA CORPORATION or
-# its affiliates is strictly prohibited.
+import csv
+import os
+import time
+from collections import deque
 
 import omni.ext
-import omni.ui as ui
+import omni.kit.app
+import omni.usd
+
+from .data_source import FakeSource, MqttSource
+from .scene_mapper import SceneMapper
+from .state_parser import delay_seconds
+from .ui_panel import TankPanel
+
+STALE_AFTER_S = 3.0     # no state message for this long -> STALE
+AI_STALE_AFTER_S = 5.0  # AI output older than this is not shown as current
+
+# realpath resolves the junction, so these point into the Git repo.
+_HERE = os.path.dirname(os.path.realpath(__file__))
+KIT_APP_DIR = os.path.abspath(os.path.join(_HERE, "..", "..", "..", ".."))
+SCENE_PATH = os.path.join(KIT_APP_DIR, "assets", "tank_scene.usda")
+DELAY_LOG = os.path.join(KIT_APP_DIR, "logs", "delay_log.csv")
 
 
-# Functions and vars are available to other extensions as usual in python:
-# `my_company.tank_twin.some_public_function(x)`
-def some_public_function(x: int):
-    """This is a public function that can be called from other extensions."""
-    print(f"[my_company.tank_twin] some_public_function was called with {x}")
-    return x ** x
-
-
-# Any class derived from `omni.ext.IExt` in the top level module (defined in
-# `python.modules` of `extension.toml`) will be instantiated when the extension
-# gets enabled, and `on_startup(ext_id)` will be called. Later when the
-# extension gets disabled on_shutdown() is called.
 class MyExtension(omni.ext.IExt):
-    """This extension manages a simple counter UI."""
-    # ext_id is the current extension id. It can be used with the extension
-    # manager to query additional information, like where this extension is
-    # located on the filesystem.
-    def on_startup(self, _ext_id):
-        """This is called every time the extension is activated."""
-        print("[my_company.tank_twin] Extension startup")
-
-        self._count = 0
-        self._window = ui.Window(
-            "My Python UI Extension", width=300, height=300
+    def on_startup(self, ext_id):
+        self._source = None
+        self._last_seq = -1
+        self._last_live = None
+        self._levels = deque(maxlen=60)
+        self._delays = deque(maxlen=300)
+        self._mapper = SceneMapper()
+        self._panel = TankPanel(
+            on_fake=self._start_fake,
+            on_mqtt=self._start_mqtt,
+            on_pause=self._toggle_pause,
+            on_open_scene=self._open_scene,
         )
-        with self._window.frame:
-            with ui.VStack():
-                label = ui.Label("")
-
-                def on_click():
-                    self._count += 1
-                    label.text = f"count: {self._count}"
-
-                def on_reset():
-                    self._count = 0
-                    label.text = "empty"
-
-                on_reset()
-
-                with ui.HStack():
-                    ui.Button("Add", clicked_fn=on_click)
-                    ui.Button("Reset", clicked_fn=on_reset)
+        self._start_fake()
+        self._sub = (
+            omni.kit.app.get_app()
+            .get_update_event_stream()
+            .create_subscription_to_pop(self._on_update, name="tank_twin_update")
+        )
 
     def on_shutdown(self):
-        """This is called every time the extension is deactivated. It is used
-        to clean up the extension state."""
-        print("[my_company.tank_twin] Extension shutdown")
+        self._sub = None
+        self._stop_source()
+        if self._panel is not None:
+            self._panel.destroy()
+            self._panel = None
+
+    # ---- source management -------------------------------------------------
+    def _stop_source(self):
+        if self._source is not None:
+            self._source.stop()
+            self._source = None
+
+    def _reset_history(self):
+        self._last_seq = -1
+        self._last_live = None
+        self._levels.clear()
+        self._delays.clear()
+
+    def _start_fake(self):
+        self._stop_source()
+        self._reset_history()
+        self._source = FakeSource()
+
+    def _start_mqtt(self, host):
+        self._stop_source()
+        self._reset_history()
+        try:
+            self._source = MqttSource(host or "127.0.0.1")
+        except Exception as e:  # e.g. paho missing
+            self._panel.show_error("MQTT failed: {}".format(e))
+            self._source = FakeSource()
+
+    def _toggle_pause(self):
+        if isinstance(self._source, FakeSource):
+            self._source.paused = not self._source.paused
+
+    def _open_scene(self):
+        try:
+            omni.usd.get_context().open_stage(SCENE_PATH)
+        except Exception as e:
+            print("[tank_twin] could not open scene:", e, SCENE_PATH)
+
+    # ---- delay measurement ---------------------------------------------------
+    def _record_delay(self, state):
+        try:
+            d = delay_seconds(state["timestamp"])
+        except Exception:
+            return
+        self._delays.append(d)
+        try:
+            os.makedirs(os.path.dirname(DELAY_LOG), exist_ok=True)
+            new = not os.path.exists(DELAY_LOG)
+            with open(DELAY_LOG, "a", newline="") as f:
+                w = csv.writer(f)
+                if new:
+                    w.writerow(["msg_timestamp", "display_delay_s"])
+                w.writerow([state["timestamp"], "{:.3f}".format(d)])
+        except Exception:
+            pass
+
+    # ---- the update loop (runs on the UI thread, every frame) -----------------
+    def _on_update(self, _event):
+        if self._source is None:
+            return
+        snap = self._source.snapshot()
+        now = time.monotonic()
+        state = snap["state"]
+        live = state is not None and (now - snap["last_rx"]) <= STALE_AFTER_S
+
+        new_data = False
+        if state is not None and snap["seq"] != self._last_seq:
+            self._last_seq = snap["seq"]
+            self._levels.append(state["level_pct"])
+            self._record_delay(state)
+            new_data = True
+
+        scene_ok = self._mapper.apply(state, live)
+
+        if new_data or live != self._last_live:
+            self._last_live = live
+            d = list(self._delays)
+            self._panel.update({
+                "state": state,
+                "ai": snap["ai"],
+                "ai_fresh": (now - snap["ai_rx"]) <= AI_STALE_AFTER_S,
+                "live": live,
+                "levels": self._levels,
+                "delay_last": d[-1] if d else None,
+                "delay_mean": sum(d) / len(d) if d else None,
+                "delay_max": max(d) if d else None,
+                "scene_ok": scene_ok,
+                "source_name": self._source.name,
+                "rejected": snap["rejected"],
+            })
