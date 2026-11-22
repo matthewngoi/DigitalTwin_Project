@@ -16,7 +16,7 @@ TOPIC = "twin/tank_01/state"
 def inflow_for(scenario, sim_time_s):
     """How much water is coming in (litres per minute)."""
     base = 5.0
-    if scenario == "abnormal" and 60 <= sim_time_s < 180:
+    if scenario == "abnormal" and 60 <= sim_time_s < 300:
         base = 15.0
     return max(0.0, base + random.gauss(0, 0.3))
 
