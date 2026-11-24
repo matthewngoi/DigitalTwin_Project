@@ -20,6 +20,8 @@ GOOD_STATE = {
     "inflow_lpm": 4.2,
     "outflow_lpm": 2.0,
     "pump_on": True,
+    "aquarium_level_pct": 78.5,
+    "turbidity_pct": 12.0,
 }
 GOOD_AI = {
     "asset_id": "tank_01",
@@ -88,7 +90,8 @@ class TestParseState(unittest.TestCase):
 
     def test_nan_rejected(self):
         payload = b'{"asset_id":"tank_01","timestamp":"2026-11-22T10:00:00Z",' \
-                  b'"level_pct":NaN,"inflow_lpm":1,"outflow_lpm":1,"pump_on":true}'
+        b'"level_pct":NaN,"inflow_lpm":1,"outflow_lpm":1,"pump_on":true,' \
+        b'"aquarium_level_pct":50,"turbidity_pct":10}'
         self.assertIsNone(sp.parse_state(payload))
 
     def test_pump_not_bool(self):
@@ -107,6 +110,22 @@ class TestParseState(unittest.TestCase):
 
     def test_accepts_str_payload(self):
         self.assertIsNotNone(sp.parse_state(json.dumps(GOOD_STATE)))
+    
+    def test_aquarium_level_out_of_range(self):
+        self.assertIsNone(sp.parse_state(raw(changed(GOOD_STATE, aquarium_level_pct=101))))
+
+    def test_turbidity_out_of_range(self):
+        self.assertIsNone(sp.parse_state(raw(changed(GOOD_STATE, turbidity_pct=-1))))
+
+    def test_missing_turbidity(self):
+        d = dict(GOOD_STATE)
+        del d["turbidity_pct"]
+        self.assertIsNone(sp.parse_state(raw(d)))
+
+    def test_old_v1_message_rejected(self):
+        v1 = {k: v for k, v in GOOD_STATE.items()
+              if k not in ("aquarium_level_pct", "turbidity_pct")}
+        self.assertIsNone(sp.parse_state(raw(v1)))
 
 
 class TestParseAi(unittest.TestCase):

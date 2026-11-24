@@ -13,6 +13,8 @@ STATE_RANGES = {
     "level_pct": (0.0, 100.0),
     "inflow_lpm": (0.0, 20.0),
     "outflow_lpm": (0.0, 20.0),
+    "aquarium_level_pct": (0.0, 100.0),
+    "turbidity_pct": (0.0, 100.0),
 }
 VALID_WARNINGS = ("none", "overflow_risk", "low_level_risk")
 
