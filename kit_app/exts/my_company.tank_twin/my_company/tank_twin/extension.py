@@ -18,7 +18,7 @@ AI_STALE_AFTER_S = 5.0  # AI output older than this is not shown as current
 # realpath resolves the junction, so these point into the Git repo.
 _HERE = os.path.dirname(os.path.realpath(__file__))
 KIT_APP_DIR = os.path.abspath(os.path.join(_HERE, "..", "..", "..", ".."))
-SCENE_PATH = os.path.join(KIT_APP_DIR, "assets", "tank_scene.usda")
+SCENE_PATH = os.path.join(KIT_APP_DIR, "assets", "tank_scene_v2.usda")
 DELAY_LOG = os.path.join(KIT_APP_DIR, "logs", "delay_log.csv")
 
 

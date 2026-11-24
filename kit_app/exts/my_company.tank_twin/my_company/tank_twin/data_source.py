@@ -76,10 +76,15 @@ class FakeSource(_BaseSource):
                 else:
                     warning = "none"
                 ts = _utc_now_str()
+                
+                aquarium = max(0.0, min(100.0, 75.0 - 0.3 * (level - 50.0)))
+                turbidity = max(0.0, min(100.0, (50.0 - level) * 2.0))
                 state = {
                     "asset_id": "tank_01", "timestamp": ts,
                     "level_pct": round(level, 1), "inflow_lpm": round(inflow, 1),
                     "outflow_lpm": 8.0, "pump_on": inflow > 8.0,
+                    "aquarium_level_pct": round(aquarium, 1),
+                    "turbidity_pct": round(turbidity, 1),
                 }
                 ai = {
                     "asset_id": "tank_01", "timestamp": ts,
