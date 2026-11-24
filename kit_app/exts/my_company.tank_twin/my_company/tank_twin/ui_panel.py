@@ -13,13 +13,15 @@ def _set(label, text, color=WHITE, size=20):
 
 class TankPanel:
     def __init__(self, on_fake, on_mqtt, on_pause, on_open_scene):
-        self._window = ui.Window("Tank Twin", width=460, height=780)
+        self._window = ui.Window("Tank Twin", width=460, height=900)
         with self._window.frame:
             with ui.VStack(spacing=8):
                 self._status = ui.Label("DISCONNECTED", height=40)
                 self._source = ui.Label("Source: -", height=24)
                 ui.Spacer(height=4)
                 self._level = ui.Label("Level: --", height=28)
+                self._aq = ui.Label("Aquarium: --", height=28)
+                self._turb = ui.Label("Turbidity: --", height=28)
                 self._inflow = ui.Label("Inflow: --", height=28)
                 self._outflow = ui.Label("Outflow: --", height=28)
                 self._pump = ui.Label("Pump: --", height=28)
@@ -63,14 +65,17 @@ class TankPanel:
         base = WHITE if live else GREY
         if state is not None:
             on = state["pump_on"]
-            _set(self._level, "Level: {:.1f} %".format(state["level_pct"]), base)
+            _set(self._level, "Filter level: {:.1f} %".format(state["level_pct"]), base)
+            _set(self._aq, "Aquarium level: {:.1f} %".format(state["aquarium_level_pct"]), base)
+            _set(self._turb, "Turbidity: {:.1f} %".format(state["turbidity_pct"]), base)
             _set(self._inflow, "Inflow: {:.1f} L/min".format(state["inflow_lpm"]), base)
             _set(self._outflow, "Outflow: {:.1f} L/min".format(state["outflow_lpm"]), base)
             _set(self._pump, "Pump: ON" if on else "Pump: OFF",
                  (GREEN if on else RED) if live else GREY)
         else:
-            for lab, name in ((self._level, "Level"), (self._inflow, "Inflow"),
-                              (self._outflow, "Outflow"), (self._pump, "Pump")):
+            for lab, name in ((self._level, "Filter level"), (self._aq, "Aquarium"),
+                (self._turb, "Turbidity"), (self._inflow, "Inflow"),
+                (self._outflow, "Outflow"), (self._pump, "Pump")):
                 _set(lab, name + ": --", GREY)
 
         ai = v["ai"]
@@ -79,9 +84,9 @@ class TankPanel:
                 ai["horizon_s"], ai["predicted_level_pct"]))
             w = ai["warning"]
             if w == "overflow_risk":
-                _set(self._warn, "WARNING: overflow risk", RED, 24)
+                _set(self._warn, "OVERFLOW RISK", RED, 24)
             elif w == "low_level_risk":
-                _set(self._warn, "WARNING: low level risk", AMBER, 24)
+                _set(self._warn, "UNDERFLOW RISK", AMBER, 24)
             else:
                 _set(self._warn, "Warning: none", GREEN, 22)
         else:
