@@ -1,0 +1,73 @@
+Test run 2026-11-24 08:30:19Z   Python 3.14.5
+======================================================================
+test_data_survives_a_service_restart (tests.test_data_path.DataPathTests.test_data_survives_a_service_restart)
+T-INT-09: after the service restarts the stored history is still available and new data is appended. ... ok
+test_first_29_predictions_are_warm_up_then_model (tests.test_data_path.DataPathTests.test_first_29_predictions_are_warm_up_then_model)
+T-INT-02: the first 29 predictions are warm-up (current level), then the trained model is used. ... ok
+test_gap_in_stream_restarts_the_window (tests.test_data_path.DataPathTests.test_gap_in_stream_restarts_the_window)
+T-INT-06: after a gap of more than 5 s the 30-reading window restarts (warm-up predictions again) and nothing crashes. ... ok
+test_history_endpoint_returns_stored_records (tests.test_data_path.DataPathTests.test_history_endpoint_returns_stored_records)
+T-INT-07: /history returns the stored readings with the AI fields; bad parameters give 400 and unknown paths 404. ... ok
+test_invalid_messages_are_rejected_and_service_keeps_running (tests.test_data_path.DataPathTests.test_invalid_messages_are_rejected_and_service_keeps_running)
+T-INT-03: malformed and out-of-range messages are not stored, and later valid messages still work. ... ok
+test_overflow_scenario_raises_overflow_warning (tests.test_data_path.DataPathTests.test_overflow_scenario_raises_overflow_warning)
+T-INT-04: during a drain surge the service publishes overflow_risk warnings; a normal run publishes none. ... ok
+test_stats_endpoint_computes_aggregates (tests.test_data_path.DataPathTests.test_stats_endpoint_computes_aggregates)
+T-INT-08: /stats returns the aggregates (count, maximum, rolling mean, alarm count) matching the stored data. ... ok
+test_underflow_scenario_raises_low_level_warning (tests.test_data_path.DataPathTests.test_underflow_scenario_raises_low_level_warning)
+T-INT-05: during an intake clog the service publishes low_level_risk warnings. ... ok
+test_valid_messages_are_stored_and_answered (tests.test_data_path.DataPathTests.test_valid_messages_are_stored_and_answered)
+T-INT-01: every valid state message is stored and answered with one AI message on the AI topic. ... ok
+test_live_features_match_training_features (tests.test_model_features.PredictionTests.test_live_features_match_training_features)
+T-AI-04: the features built live from the last 30 readings give the same prediction as the training code (no train/serve mismatch). ... ok
+test_warm_up_uses_the_current_level (tests.test_model_features.PredictionTests.test_warm_up_uses_the_current_level)
+T-AI-02: with fewer than 30 readings the prediction repeats the current level and is marked as warm-up. ... ok
+test_warning_thresholds (tests.test_model_features.PredictionTests.test_warning_thresholds)
+T-AI-01: warnings switch exactly at the thresholds (85 percent overflow, 10 percent low level). ... ok
+test_without_a_model_the_service_still_predicts (tests.test_model_features.PredictionTests.test_without_a_model_the_service_still_predicts)
+T-AI-03: if the model file is missing the service falls back to the current level instead of failing. ... ok
+test_saved_evaluation_still_meets_acceptance_criterion (tests.test_regression.ModelRegressionTests.test_saved_evaluation_still_meets_acceptance_criterion)
+T-REG-02: the recorded evaluation shows the forest beating the persistence baseline on the test runs and the held-out scenario. ... ok
+test_saved_model_beats_persistence_on_fresh_runs (tests.test_regression.ModelRegressionTests.test_saved_model_beats_persistence_on_fresh_runs)
+T-REG-03: on newly simulated runs (unseen seeds, all four scenarios) the saved model has a lower MAE than persistence. ... ok
+test_saved_model_matches_the_training_settings (tests.test_regression.ModelRegressionTests.test_saved_model_matches_the_training_settings)
+T-REG-01: the saved model uses the same features, horizon and window as the training code and the service. ... ok
+test_all_values_stay_in_valid_ranges (tests.test_twin_model.SimulatorPhysicsTests.test_all_values_stay_in_valid_ranges)
+T-SIM-01: every reading of every scenario stays inside the state dictionary ranges. ... ok
+test_normal_run_cycles_between_pump_limits (tests.test_twin_model.SimulatorPhysicsTests.test_normal_run_cycles_between_pump_limits)
+T-SIM-03: in a normal run the filter stays between about 25 and 75 percent and the pump switches both ways. ... ok
+test_overflow_ramp_reaches_overflow (tests.test_twin_model.SimulatorPhysicsTests.test_overflow_ramp_reaches_overflow)
+T-SIM-05: a gradually rising drain flow also fills the filter to 100 percent. ... ok
+test_overflow_surge_fills_filter_and_loses_water (tests.test_twin_model.SimulatorPhysicsTests.test_overflow_surge_fills_filter_and_loses_water)
+T-SIM-04: a drain surge fills the filter to 100 percent and the aquarium ends lower (spilled water is lost). ... ok
+test_same_seed_gives_same_data (tests.test_twin_model.SimulatorPhysicsTests.test_same_seed_gives_same_data)
+T-SIM-02: the simulation is reproducible (same seed, same readings). ... ok
+test_training_runs_differ_from_each_other (tests.test_twin_model.SimulatorPhysicsTests.test_training_runs_differ_from_each_other)
+T-SIM-07: the training configuration varies from run to run (different operating settings). ... ok
+test_underflow_clog_starves_pump_and_raises_turbidity (tests.test_twin_model.SimulatorPhysicsTests.test_underflow_clog_starves_pump_and_raises_turbidity)
+T-SIM-06: an intake clog empties the filter, the pump flow collapses and turbidity climbs. ... ok
+test_bad_timestamps_are_rejected (tests.test_validation.ValidationTests.test_bad_timestamps_are_rejected)
+T-VAL-06: timestamps that are not UTC ISO 8601 ending in Z are rejected. ... ok
+test_boundary_values_are_accepted (tests.test_validation.ValidationTests.test_boundary_values_are_accepted)
+T-VAL-02: values exactly on the range limits (0, 20, 100) and whole numbers are accepted. ... ok
+test_malformed_payloads_are_rejected (tests.test_validation.ValidationTests.test_malformed_payloads_are_rejected)
+T-VAL-04: text, a JSON list, an empty payload and invalid bytes are rejected without an exception. ... ok
+test_minutes_parameter_parsing (tests.test_validation.ValidationTests.test_minutes_parameter_parsing)
+T-VAL-10: the history/stats 'minutes' parameter accepts 0 to 1440 and rejects anything else. ... ok
+test_missing_field_is_rejected (tests.test_validation.ValidationTests.test_missing_field_is_rejected)
+T-VAL-03: a message missing any one of the 8 fields is rejected. ... ok
+test_nan_and_infinity_are_rejected (tests.test_validation.ValidationTests.test_nan_and_infinity_are_rejected)
+T-VAL-09: NaN and infinity are rejected. ... ok
+test_out_of_range_values_are_rejected (tests.test_validation.ValidationTests.test_out_of_range_values_are_rejected)
+T-VAL-07: values just outside the valid ranges are rejected. ... ok
+test_valid_message_is_accepted (tests.test_validation.ValidationTests.test_valid_message_is_accepted)
+T-VAL-01: a complete message with in-range values is accepted. ... ok
+test_wrong_asset_id_is_rejected (tests.test_validation.ValidationTests.test_wrong_asset_id_is_rejected)
+T-VAL-05: a message for a different asset is rejected. ... ok
+test_wrong_types_are_rejected (tests.test_validation.ValidationTests.test_wrong_types_are_rejected)
+T-VAL-08: text, null, true and lists are not accepted as numbers; pump_on must be true or false. ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 52.940s
+
+OK
