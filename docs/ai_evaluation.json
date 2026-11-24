@@ -11,87 +11,149 @@
       "pump_now",
       "pump_fraction_30s"
     ],
-    "held_out_scenario": "ramp_abnormal"
+    "held_out_scenario": "overflow_ramp",
+    "overflow_at": 85.0,
+    "low_at": 10.0
   },
   "test_runs": {
-    "runs": 10,
-    "rows": 17110,
+    "runs": 11,
+    "rows": 18821,
     "persistence": {
-      "mae": 3.172,
-      "rmse": 3.669
+      "mae": 7.85,
+      "rmse": 8.946
     },
     "linear_regression": {
-      "mae": 0.795,
-      "rmse": 1.371
+      "mae": 3.084,
+      "rmse": 4.394
     },
     "random_forest": {
-      "mae": 0.743,
-      "rmse": 1.515
+      "mae": 1.357,
+      "rmse": 2.786
+    },
+    "random_forest_warnings": {
+      "overflow": {
+        "correct_alarms": 1339,
+        "missed": 24,
+        "false_alarms": 21
+      },
+      "low_level": {
+        "correct_alarms": 1051,
+        "missed": 11,
+        "false_alarms": 60
+      }
     }
   },
   "held_out_scenario": {
-    "runs": 10,
-    "rows": 17110,
+    "runs": 8,
+    "rows": 13688,
     "persistence": {
-      "mae": 3.375,
-      "rmse": 3.806
+      "mae": 6.527,
+      "rmse": 7.667
     },
     "linear_regression": {
-      "mae": 0.989,
-      "rmse": 1.62
+      "mae": 3.454,
+      "rmse": 4.417
     },
     "random_forest": {
-      "mae": 0.882,
-      "rmse": 1.549
+      "mae": 2.501,
+      "rmse": 4.177
+    },
+    "random_forest_warnings": {
+      "overflow": {
+        "correct_alarms": 2157,
+        "missed": 141,
+        "false_alarms": 563
+      },
+      "low_level": {
+        "correct_alarms": 0,
+        "missed": 0,
+        "false_alarms": 0
+      }
     }
   },
   "test_by_scenario": {
-    "drought": {
-      "runs": 4,
-      "rows": 6844,
-      "persistence": {
-        "mae": 2.073,
-        "rmse": 2.692
-      },
-      "linear_regression": {
-        "mae": 0.681,
-        "rmse": 0.995
-      },
-      "random_forest": {
-        "mae": 0.889,
-        "rmse": 1.683
-      }
-    },
     "normal": {
       "runs": 5,
       "rows": 8555,
       "persistence": {
-        "mae": 3.618,
-        "rmse": 3.812
+        "mae": 8.333,
+        "rmse": 8.928
       },
       "linear_regression": {
-        "mae": 0.781,
-        "rmse": 1.32
+        "mae": 2.956,
+        "rmse": 4.189
       },
       "random_forest": {
-        "mae": 0.434,
-        "rmse": 0.591
+        "mae": 0.74,
+        "rmse": 1.002
+      },
+      "random_forest_warnings": {
+        "overflow": {
+          "correct_alarms": 0,
+          "missed": 0,
+          "false_alarms": 0
+        },
+        "low_level": {
+          "correct_alarms": 0,
+          "missed": 0,
+          "false_alarms": 0
+        }
       }
     },
-    "step_abnormal": {
-      "runs": 1,
-      "rows": 1711,
+    "overflow_surge": {
+      "runs": 3,
+      "rows": 5133,
       "persistence": {
-        "mae": 5.337,
-        "rmse": 5.743
+        "mae": 7.302,
+        "rmse": 8.686
       },
       "linear_regression": {
-        "mae": 1.321,
-        "rmse": 2.476
+        "mae": 3.211,
+        "rmse": 4.471
       },
       "random_forest": {
-        "mae": 1.703,
-        "rmse": 3.141
+        "mae": 1.582,
+        "rmse": 3.085
+      },
+      "random_forest_warnings": {
+        "overflow": {
+          "correct_alarms": 1339,
+          "missed": 24,
+          "false_alarms": 21
+        },
+        "low_level": {
+          "correct_alarms": 0,
+          "missed": 0,
+          "false_alarms": 0
+        }
+      }
+    },
+    "underflow_clog": {
+      "runs": 3,
+      "rows": 5133,
+      "persistence": {
+        "mae": 7.592,
+        "rmse": 9.229
+      },
+      "linear_regression": {
+        "mae": 3.172,
+        "rmse": 4.642
+      },
+      "random_forest": {
+        "mae": 2.159,
+        "rmse": 4.156
+      },
+      "random_forest_warnings": {
+        "overflow": {
+          "correct_alarms": 0,
+          "missed": 0,
+          "false_alarms": 0
+        },
+        "low_level": {
+          "correct_alarms": 1051,
+          "missed": 11,
+          "false_alarms": 60
+        }
       }
     }
   }
