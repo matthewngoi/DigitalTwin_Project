@@ -1,0 +1,5 @@
+.git
+docs
+backend/dataset
+backend/data
+**/__pycache__
