@@ -15,7 +15,9 @@ PUMP_OFF = Gf.Vec3f(0.8, 0.1, 0.1)
 GREY = Gf.Vec3f(0.5, 0.5, 0.5)
 WATER_LIVE = Gf.Vec3f(0.1, 0.4, 0.9)
 WATER_STALE = Gf.Vec3f(0.4, 0.45, 0.55)
-MURKY = Gf.Vec3f(0.45, 0.35, 0.15)   # fully dirty aquarium water
+AQ_CLEAR = Gf.Vec3f(0.25, 0.65, 1.0)   # clear aquarium water (brighter blue)
+MURKY = Gf.Vec3f(0.40, 0.28, 0.02)     # fully dirty aquarium water (muddy brown)
+TURB_FULL = 60.0                       # turbidity (%) at which the colour is fully murky
 
 
 def _mix(a, b, t):
@@ -76,7 +78,7 @@ class SceneMapper:
                     api.SetTranslate(Gf.Vec3d(AQ_X, 0, AQ_BASE + ah / 2.0))
                     self._cache["ah"] = ah
 
-                acol = _mix(WATER_LIVE, MURKY, state["turbidity_pct"] / 100.0) if live else WATER_STALE
+                acol = _mix(AQ_CLEAR, MURKY, state["turbidity_pct"] / TURB_FULL) if live else WATER_STALE
                 key = (round(acol[0], 3), round(acol[1], 3), round(acol[2], 3))
                 if self._cache.get("acol") != key:
                     UsdGeom.Gprim(aq).GetDisplayColorAttr().Set([acol])
