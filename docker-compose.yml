@@ -17,16 +17,19 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile.processor
+    image: twin-processor:latest
     container_name: twin-processor
     environment:
       MQTT_HOST: mosquitto
       MQTT_PORT: "1883"
       HTTP_PORT: "8000"
       DB_PATH: /data/twin.db
+      BACKUP_DIR: /backups
     ports:
       - "8000:8000"
     volumes:
       - twin-data:/data
+      - ./backups:/backups
     depends_on:
       mosquitto:
         condition: service_healthy
@@ -44,6 +47,25 @@ services:
       dockerfile: backend/Dockerfile.simulator
     container_name: twin-simulator
     command: ["python", "simulator.py", "--mqtt", "--host", "mosquitto", "--scenario", "${SCENARIO:-normal}", "--speed", "${SPEED:-1}"]
+    depends_on:
+      processor:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backup:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.processor
+    image: twin-processor:latest
+    container_name: twin-backup
+    command: ["python", "db_tools.py", "backup-loop"]
+    environment:
+      DB_PATH: /data/twin.db
+      BACKUP_DIR: /backups
+      BACKUP_EVERY_S: "600"
+    volumes:
+      - twin-data:/data
+      - ./backups:/backups
     depends_on:
       processor:
         condition: service_healthy

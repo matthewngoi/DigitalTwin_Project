@@ -61,6 +61,9 @@ def init_db():
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         asset_id TEXT, timestamp TEXT,
         predicted_level_pct REAL, horizon_s INTEGER, warning TEXT, source TEXT)""")
+    # Indexes make the time-window queries of /history and /stats fast as the data grows
+    db_run("CREATE INDEX IF NOT EXISTS idx_readings_timestamp ON readings(timestamp)")
+    db_run("CREATE INDEX IF NOT EXISTS idx_ai_outputs_timestamp ON ai_outputs(timestamp)")
 
 
 # ---------- Validation ----------

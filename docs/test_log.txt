@@ -1,4 +1,4 @@
-Test run 2026-11-24 08:30:19Z   Python 3.14.5
+Test run 2026-11-26 02:27:36Z   Python 3.14.5
 ======================================================================
 test_data_survives_a_service_restart (tests.test_data_path.DataPathTests.test_data_survives_a_service_restart)
 T-INT-09: after the service restarts the stored history is still available and new data is appended. ... ok
@@ -18,6 +18,16 @@ test_underflow_scenario_raises_low_level_warning (tests.test_data_path.DataPathT
 T-INT-05: during an intake clog the service publishes low_level_risk warnings. ... ok
 test_valid_messages_are_stored_and_answered (tests.test_data_path.DataPathTests.test_valid_messages_are_stored_and_answered)
 T-INT-01: every valid state message is stored and answered with one AI message on the AI topic. ... ok
+test_backup_is_a_complete_consistent_copy (tests.test_db_tools.DatabaseToolTests.test_backup_is_a_complete_consistent_copy)
+T-DB-02: a backup has the same number of rows as the live database and passes the integrity check. ... ok
+test_backup_keeps_only_the_newest_files (tests.test_db_tools.DatabaseToolTests.test_backup_keeps_only_the_newest_files)
+T-DB-03: backup rotation deletes the oldest backups and keeps the newest N. ... ok
+test_sample_holds_only_the_newest_rows (tests.test_db_tools.DatabaseToolTests.test_sample_holds_only_the_newest_rows)
+T-DB-04: the sample database has the same tables and only the newest N rows, and CSV copies are written. ... ok
+test_schema_export_lists_tables_and_indexes (tests.test_db_tools.DatabaseToolTests.test_schema_export_lists_tables_and_indexes)
+T-DB-01: the exported schema contains both tables with their columns and the timestamp indexes. ... ok
+test_tools_refuse_a_missing_database (tests.test_db_tools.DatabaseToolTests.test_tools_refuse_a_missing_database)
+T-DB-05: the tools stop with a clear message and do not create an empty database when the file is missing. ... ok
 test_live_features_match_training_features (tests.test_model_features.PredictionTests.test_live_features_match_training_features)
 T-AI-04: the features built live from the last 30 readings give the same prediction as the training code (no train/serve mismatch). ... ok
 test_warm_up_uses_the_current_level (tests.test_model_features.PredictionTests.test_warm_up_uses_the_current_level)
@@ -68,6 +78,6 @@ test_wrong_types_are_rejected (tests.test_validation.ValidationTests.test_wrong_
 T-VAL-08: text, null, true and lists are not accepted as numbers; pump_on must be true or false. ... ok
 
 ----------------------------------------------------------------------
-Ran 33 tests in 52.940s
+Ran 38 tests in 74.757s
 
 OK
