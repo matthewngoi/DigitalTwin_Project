@@ -1,6 +1,9 @@
 import csv
 import os
 import time
+import json
+import threading
+import urllib.request
 from collections import deque
 
 import omni.ext
@@ -10,7 +13,7 @@ import omni.usd
 from .data_source import FakeSource, MqttSource
 from .scene_mapper import SceneMapper
 from .state_parser import delay_seconds
-from .ui_panel import TankPanel
+from .ui_panel import HistoryPanel, TankPanel
 
 STALE_AFTER_S = 3.0     # no state message for this long -> STALE
 AI_STALE_AFTER_S = 5.0  # AI output older than this is not shown as current
@@ -20,6 +23,7 @@ _HERE = os.path.dirname(os.path.realpath(__file__))
 KIT_APP_DIR = os.path.abspath(os.path.join(_HERE, "..", "..", "..", ".."))
 SCENE_PATH = os.path.join(KIT_APP_DIR, "assets", "tank_scene_v3.usda")
 DELAY_LOG = os.path.join(KIT_APP_DIR, "logs", "delay_log.csv")
+HISTORY_URL = "http://localhost:8000/history?minutes=10"
 
 
 class MyExtension(omni.ext.IExt):
@@ -36,6 +40,9 @@ class MyExtension(omni.ext.IExt):
             on_pause=self._toggle_pause,
             on_open_scene=self._open_scene,
         )
+        self._hist_lock = threading.Lock()
+        self._hist_result = None
+        self._hist_panel = HistoryPanel(self._load_history)
         self._start_fake()
         self._sub = (
             omni.kit.app.get_app()
@@ -49,6 +56,9 @@ class MyExtension(omni.ext.IExt):
         if self._panel is not None:
             self._panel.destroy()
             self._panel = None
+        if self._hist_panel is not None:
+            self._hist_panel.destroy()
+            self._hist_panel = None
 
     # ---- source management -------------------------------------------------
     def _stop_source(self):
@@ -87,6 +97,18 @@ class MyExtension(omni.ext.IExt):
             print("[tank_twin] could not open scene:", e, SCENE_PATH)
 
     # ---- delay measurement ---------------------------------------------------
+    def _load_history(self):
+        threading.Thread(target=self._fetch_history, daemon=True).start()
+
+    def _fetch_history(self):
+        try:
+            with urllib.request.urlopen(HISTORY_URL, timeout=5) as r:
+                result = ("ok", json.loads(r.read().decode("utf-8")))
+        except Exception as e:
+            result = ("error", str(e))
+        with self._hist_lock:
+            self._hist_result = result
+    
     def _record_delay(self, state):
         try:
             d = delay_seconds(state["timestamp"])
@@ -106,6 +128,10 @@ class MyExtension(omni.ext.IExt):
 
     # ---- the update loop (runs on the UI thread, every frame) -----------------
     def _on_update(self, _event):
+        with self._hist_lock:
+            res, self._hist_result = self._hist_result, None
+        if res is not None:
+            self._hist_panel.show(res)
         if self._source is None:
             return
         snap = self._source.snapshot()

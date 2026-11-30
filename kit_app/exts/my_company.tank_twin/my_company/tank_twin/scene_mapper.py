@@ -17,7 +17,7 @@ WATER_LIVE = Gf.Vec3f(0.1, 0.4, 0.9)
 WATER_STALE = Gf.Vec3f(0.4, 0.45, 0.55)
 AQ_CLEAR = Gf.Vec3f(0.25, 0.65, 1.0)   # clear aquarium water (brighter blue)
 MURKY = Gf.Vec3f(0.40, 0.28, 0.02)     # fully dirty aquarium water (muddy brown)
-TURB_FULL = 60.0                       # turbidity (%) at which the colour is fully murky
+TURB_FULL = 45.0                       # turbidity (%) at which the colour is fully murky // CHANGED FOR DEMO PURPOSE
 
 
 def _mix(a, b, t):

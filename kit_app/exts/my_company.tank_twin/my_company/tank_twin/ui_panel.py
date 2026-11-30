@@ -113,3 +113,56 @@ class TankPanel:
         if self._window is not None:
             self._window.destroy()
             self._window = None
+
+HIST_POINTS = 120
+
+
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _resample(values, n=HIST_POINTS):
+    if not values:
+        return [0.0] * n
+    if len(values) >= n:
+        step = (len(values) - 1) / (n - 1)
+        return [values[int(round(i * step))] for i in range(n)]
+    return [values[0]] * (n - len(values)) + values
+
+
+class HistoryPanel:
+    def __init__(self, on_load):
+        self._window = ui.Window("Tank History", width=460, height=560)
+        with self._window.frame:
+            with ui.VStack(spacing=8):
+                ui.Button("Load last 10 minutes", height=44, clicked_fn=on_load,
+                          style={"font_size": 20})
+                self._info = ui.Label("No history loaded", height=70, word_wrap=True,
+                                      style={"font_size": 18})
+                ui.Label("Filter level (%)", height=24, style={"font_size": 18})
+                self._p1 = ui.Plot(ui.Type.LINE, 0.0, 100.0, *([0.0] * HIST_POINTS),
+                                   height=130, style={"color": 0xFFFFC832})
+                ui.Label("Aquarium level (%)", height=24, style={"font_size": 18})
+                self._p2 = ui.Plot(ui.Type.LINE, 0.0, 100.0, *([0.0] * HIST_POINTS),
+                                   height=130, style={"color": 0xFF78C850})
+
+    def show(self, result):
+        status, data = result
+        if status != "ok" or not isinstance(data, list):
+            self._info.text = "History failed: {}".format(data if status != "ok" else "unexpected format")
+            return
+        recs = [r for r in data if isinstance(r, dict)
+                and _num(r.get("level_pct")) and _num(r.get("aquarium_level_pct"))]
+        if not recs:
+            self._info.text = "History is empty (0 usable records)"
+            return
+        alarms = sum(1 for r in recs if r.get("warning") not in (None, "none"))
+        self._info.text = "{} records\n{} to {}\nrecords with a warning: {}".format(
+            len(recs), recs[0].get("timestamp", "?"), recs[-1].get("timestamp", "?"), alarms)
+        self._p1.set_data(*_resample([float(r["level_pct"]) for r in recs]))
+        self._p2.set_data(*_resample([float(r["aquarium_level_pct"]) for r in recs]))
+
+    def destroy(self):
+        if self._window is not None:
+            self._window.destroy()
+            self._window = None
