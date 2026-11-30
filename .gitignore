@@ -223,6 +223,9 @@ __marimo__/
 .streamlit/secrets.toml
 
 backend/data/
+
 backups/twin_backup_*.db
 backups/twin_backup_*.db
 backups/twin_backup_*.db
+
+kit_app/logs/
