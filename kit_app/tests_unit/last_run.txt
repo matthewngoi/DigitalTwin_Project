@@ -7,6 +7,7 @@ test_not_json (test_state_parser.TestParseAi.test_not_json) ... ok
 test_unknown_warning (test_state_parser.TestParseAi.test_unknown_warning) ... ok
 test_valid_message (test_state_parser.TestParseAi.test_valid_message) ... ok
 test_accepts_str_payload (test_state_parser.TestParseState.test_accepts_str_payload) ... ok
+test_aquarium_level_out_of_range (test_state_parser.TestParseState.test_aquarium_level_out_of_range) ... ok
 test_bool_rejected_as_number (test_state_parser.TestParseState.test_bool_rejected_as_number) ... ok
 test_boundary_values_accepted (test_state_parser.TestParseState.test_boundary_values_accepted) ... ok
 test_empty_payload (test_state_parser.TestParseState.test_empty_payload) ... ok
@@ -17,17 +18,20 @@ test_json_but_not_an_object (test_state_parser.TestParseState.test_json_but_not_
 test_level_out_of_range_high (test_state_parser.TestParseState.test_level_out_of_range_high) ... ok
 test_level_out_of_range_low (test_state_parser.TestParseState.test_level_out_of_range_low) ... ok
 test_missing_field (test_state_parser.TestParseState.test_missing_field) ... ok
+test_missing_turbidity (test_state_parser.TestParseState.test_missing_turbidity) ... ok
 test_nan_rejected (test_state_parser.TestParseState.test_nan_rejected) ... ok
 test_not_json (test_state_parser.TestParseState.test_not_json) ... ok
 test_null_value (test_state_parser.TestParseState.test_null_value) ... ok
+test_old_v1_message_rejected (test_state_parser.TestParseState.test_old_v1_message_rejected) ... ok
 test_pump_not_bool (test_state_parser.TestParseState.test_pump_not_bool) ... ok
 test_timestamp_garbage (test_state_parser.TestParseState.test_timestamp_garbage) ... ok
 test_timestamp_without_z (test_state_parser.TestParseState.test_timestamp_without_z) ... ok
+test_turbidity_out_of_range (test_state_parser.TestParseState.test_turbidity_out_of_range) ... ok
 test_valid_message (test_state_parser.TestParseState.test_valid_message) ... ok
 test_wrong_asset_id (test_state_parser.TestParseState.test_wrong_asset_id) ... ok
 test_wrong_type_string (test_state_parser.TestParseState.test_wrong_type_string) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 0.004s
+Ran 32 tests in 0.003s
 
 OK
