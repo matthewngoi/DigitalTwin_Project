@@ -28,7 +28,7 @@ The architecture diagram is Figure 1 in the report.
   `pip install -r backend/requirements.txt` (and `matplotlib` for the training plot).
 - Omniverse application: see the section on `kit_app/` below.
 
-Tested with: Windows (TODO: version), Docker Desktop (TODO: version), Python 3.14.5 on the development
+Tested with: Windows 11 Version 26H2, Docker Desktop 29.10.1, Python 3.14.5 on the development
 laptop and `python:3.12-slim` inside the containers.
 
 ## Quick start (backend)
@@ -215,4 +215,8 @@ backups/                  schema, sample database and backups
 
 ## Authors and contributions
 
-TODO: names, student IDs and what each member built.
+Matthew Ngoi En You(24000067):
+Backend Simulator, MQTT/HTTP Processing, SQLite Storage & AI Model
+
+Putera Alif Idris bin Fadzillah Suhaimi(24000762):
+OpenUSD 3D Scene, Omniverse Kit Extension, UI Visualization & Parser Tests
